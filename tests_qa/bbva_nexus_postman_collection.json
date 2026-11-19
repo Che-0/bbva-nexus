@@ -75,7 +75,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n    \"username\": \"proveedor_postman_{{$randomInt}}\",\n    \"email\": \"qa_postman@bbvanexus.com\",\n    \"first_name\": \"Roberto\",\n    \"last_name\": \"Salinas\",\n    \"departamento\": \"Logística y Compras\",\n    \"telefono\": \"5599887766\",\n    \"saldo_inicial\": 12500.00\n}"
+          "raw": "{\n    \"username\": \"proveedor_postman_{{$randomInt}}\",\n    \"email\": \"qa_postman@nexustreasury.com\",\n    \"first_name\": \"Roberto\",\n    \"last_name\": \"Salinas\",\n    \"departamento\": \"Logística y Compras\",\n    \"telefono\": \"5599887766\",\n    \"saldo_inicial\": 12500.00\n}"
         },
         "url": {
           "raw": "{{base_url}}/api/v1/users/",
@@ -108,7 +108,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n    \"first_name\": \"Roberto Carlos\",\n    \"last_name\": \"Salinas Pliego\",\n    \"email\": \"roberto.salinas@bbvanexus.com\",\n    \"departamento\": \"Tesorería Internacional\",\n    \"telefono\": \"5511223344\"\n}"
+          "raw": "{\n    \"first_name\": \"Roberto Carlos\",\n    \"last_name\": \"Salinas Pliego\",\n    \"email\": \"roberto.salinas@nexustreasury.com\",\n    \"departamento\": \"Tesorería Internacional\",\n    \"telefono\": \"5511223344\"\n}"
         },
         "url": {
           "raw": "{{base_url}}/api/v1/users/{{created_user_id}}/",
