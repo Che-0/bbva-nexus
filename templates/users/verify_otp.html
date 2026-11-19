@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Token de Seguridad | BBVA Nexus{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card card-bbva p-4">
+            <div class="text-center mb-3">
+                <i class="bi bi-shield-check display-4" style="color: var(--bbva-blue);"></i>
+                <h4 class="fw-bold mt-2" style="color: var(--bbva-navy);">Token Móvil / Correo</h4>
+                <p class="text-muted small">
+                    Ingresa el código de 6 dígitos enviado a <strong>{{ temp_user.email }}</strong>
+                </p>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <input type="text" name="otp_code" maxlength="6" class="form-control form-control-lg text-center fw-bold fs-3" style="letter-spacing: 8px;" placeholder="000000" required autofocus>
+                </div>
+                <button type="submit" class="btn btn-bbva w-100 py-2">Verificar Identidad</button>
+                <a href="{% url 'login' %}" class="btn btn-link w-100 mt-2 text-decoration-none small">Volver al inicio</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

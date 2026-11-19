@@ -1,0 +1,240 @@
+{
+  "info": {
+    "name": "BBVA Nexus Enterprise - API Test Suite",
+    "_postman_id": "b8c9d0e1-2345-4678-9abc-def012345678",
+    "description": "Suite de pruebas CRUD + Soft Delete + Transferencias SPEI para BBVA Nexus",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "bearer_token",
+      "value": "bbva-nexus-secret-token-2026"
+    },
+    {
+      "key": "created_user_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. [GET] Listar Padrón de Usuarios y Cuentas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code es 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('Respuesta contiene lista de resultados', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql('success');",
+              "    pm.expect(jsonData.results).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearer_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/users/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "users", ""]
+        }
+      }
+    },
+    {
+      "name": "2. [POST] Crear Nuevo Cliente Corporativo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Usuario creado con 201 Created', function () { pm.response.toHaveStatus(201); });",
+              "var jsonData = pm.response.json();",
+              "if (jsonData.user && jsonData.user.id) {",
+              "    pm.collectionVariables.set('created_user_id', jsonData.user.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearer_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"proveedor_postman_{{$randomInt}}\",\n    \"email\": \"qa_postman@bbvanexus.com\",\n    \"first_name\": \"Roberto\",\n    \"last_name\": \"Salinas\",\n    \"departamento\": \"Logística y Compras\",\n    \"telefono\": \"5599887766\",\n    \"saldo_inicial\": 12500.00\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/users/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "users", ""]
+        }
+      }
+    },
+    {
+      "name": "3. [PUT] Actualización Completa de Titular",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('PUT responde 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('Verifica actualización PUT', function () {",
+              "    pm.expect(pm.response.json().status).to.eql('updated_put');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearer_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"first_name\": \"Roberto Carlos\",\n    \"last_name\": \"Salinas Pliego\",\n    \"email\": \"roberto.salinas@bbvanexus.com\",\n    \"departamento\": \"Tesorería Internacional\",\n    \"telefono\": \"5511223344\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/users/{{created_user_id}}/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "users", "{{created_user_id}}", ""]
+        }
+      }
+    },
+    {
+      "name": "4. [PATCH] Actualización Parcial de Departamento",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('PATCH responde 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('Departamento modificado', function () {",
+              "    pm.expect(pm.response.json().user.departamento).to.eql('Auditoría Forense TI');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearer_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"departamento\": \"Auditoría Forense TI\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/users/{{created_user_id}}/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "users", "{{created_user_id}}", ""]
+        }
+      }
+    },
+    {
+      "name": "5. [DELETE] Borrado Suave (Soft Delete) para Auditoría",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Soft Delete responde 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('Confirmación de baja lógica', function () {",
+              "    pm.expect(pm.response.json().status).to.eql('soft_deleted');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearer_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/users/{{created_user_id}}/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "users", "{{created_user_id}}", ""]
+        }
+      }
+    },
+    {
+      "name": "6. [PATCH] Restaurar Cuenta desde Baja Lógica",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Restauración exitosa 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('Cuenta activa nuevamente', function () {",
+              "    pm.expect(pm.response.json().user.is_deleted).to.eql(false);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearer_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"restore\": true\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/users/{{created_user_id}}/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "users", "{{created_user_id}}", ""]
+        }
+      }
+    },
+    {
+      "name": "7. [GET] Consultar Movimientos SPEI",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Historial SPEI responde 200 OK', function () { pm.response.toHaveStatus(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearer_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/transactions/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "transactions", ""]
+        }
+      }
+    }
+  ]
+}

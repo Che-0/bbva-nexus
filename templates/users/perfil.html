@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Mi Perfil Corporativo | BBVA Nexus{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card card-bbva">
+            <div class="card-header text-white p-3" style="background-color: var(--bbva-navy);">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-person-bounding-box me-2 text-info"></i>Expediente y Fotografía (Cloudinary)</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    {% if user.foto_perfil %}
+                        <img src="{{ user.foto_perfil.url }}" alt="Foto de perfil" class="rounded-circle shadow-sm border border-3 border-info" style="width: 110px; height: 110px; object-fit: cover;">
+                        <div class="small text-success mt-1"><i class="bi bi-cloud-check-fill"></i> Almacenada en Cloudinary</div>
+                    {% else %}
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center border" style="width: 110px; height: 110px;">
+                            <i class="bi bi-person fs-1 text-secondary"></i>
+                        </div>
+                        <div class="small text-muted mt-1">Sin fotografía asignada</div>
+                    {% endif %}
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Nombre(s)</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Apellidos</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Correo para Alertas / Token OTP</label>
+                            <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Teléfono Móvil</label>
+                            <input type="text" name="telefono" class="form-control" value="{{ user.telefono|default:'' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Actualizar Fotografía de Perfil (JPG/PNG)</label>
+                            <input type="file" name="foto_perfil" class="form-control" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Volver al Panel</a>
+                        <button type="submit" class="btn btn-bbva px-4">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

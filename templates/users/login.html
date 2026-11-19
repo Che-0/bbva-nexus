@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Acceso Corporativo | BBVA Nexus{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card card-bbva overflow-hidden">
+            <div class="p-4 text-white" style="background-color: var(--bbva-navy); border-bottom: 4px solid var(--bbva-aqua);">
+                <h3 class="fw-bold mb-0">BBVA <span style="color: var(--bbva-aqua); font-weight: 300;">Nexus</span></h3>
+                <small class="text-white-50">Banca Electrónica y Tesorería Corporativa</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-uppercase text-secondary">Usuario Corporativo</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person-badge"></i></span>
+                            <input type="text" name="username" class="form-control" placeholder="Ej. director_bbva" required autofocus>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small text-uppercase text-secondary">Contraseña</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-shield-lock"></i></span>
+                            <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-bbva w-100 py-2">
+                        Continuar con Token OTP <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </form>
+                <hr class="my-4">
+                <div class="bg-light p-2 rounded small text-secondary">
+                    <strong>Accesos Demo (Password: <code>Password123!</code>):</strong><br>
+                    • Admin: <code>director_bbva</code><br>
+                    • Empleado: <code>ejecutivo_auditor</code><br>
+                    • Cliente: <code>cliente_corp</code>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

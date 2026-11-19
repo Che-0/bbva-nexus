@@ -1,0 +1,134 @@
+from django.shortcuts import render
+
+# Create your views here.
+import random
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from .emails import enviar_otp_login
+from .models import CustomUser
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+
+        # Verificar primero si el usuario fue dado de baja con Soft Delete
+        user_check = CustomUser.objects.filter(username=username).first()
+        if user_check and user_check.is_deleted:
+            messages.error(
+                request,
+                "Cuenta suspendida por Auditoría (Baja Lógica). Contacte al Director de Finanzas.",
+            )
+            return render(request, "users/login.html")
+
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            # Generar OTP de 6 dígitos
+            otp = f"{random.randint(100000, 999999)}"
+            user.otp_code = otp
+            user.otp_created_at = timezone.now()
+            user.save(update_fields=["otp_code", "otp_created_at"])
+
+            # Guardar ID en sesión temporal antes de completar el 2FA
+            request.session["pre_2fa_user_id"] = user.id
+            enviar_otp_login(user, otp)
+
+            messages.info(
+                request,
+                f"Se ha enviado un código de verificación de 6 dígitos a tu correo ({user.email}).",
+            )
+            return redirect("verify_otp")
+        else:
+            messages.error(request, "Credenciales corporativas inválidas.")
+
+    return render(request, "users/login.html")
+
+
+def verify_otp_view(request):
+    user_id = request.session.get("pre_2fa_user_id")
+    if not user_id:
+        return redirect("login")
+
+    user = get_object_or_404(CustomUser, id=user_id)
+
+    if request.method == "POST":
+        codigo_ingresado = request.POST.get("otp_code", "").strip()
+
+        if user.otp_code and codigo_ingresado == user.otp_code:
+            # Limpiar OTP y autenticar sesión
+            user.otp_code = None
+            user.save(update_fields=["otp_code"])
+            del request.session["pre_2fa_user_id"]
+
+            login(request, user)
+            messages.success(request, f"Bienvenido a BBVA Nexus, {user.first_name}.")
+            return redirect("dashboard")
+        else:
+            messages.error(request, "Código Token inválido. Verifica tu bandeja de correo.")
+
+    return render(request, "users/verify_otp.html", {"temp_user": user})
+
+
+def logout_view(request):
+    logout(request)
+    return redirect("login")
+
+
+@login_required
+def perfil_view(request):
+    """Permite subir foto de perfil a Cloudinary y actualizar datos."""
+    if request.method == "POST":
+        user = request.user
+        user.first_name = request.POST.get("first_name", user.first_name)
+        user.last_name = request.POST.get("last_name", user.last_name)
+        user.email = request.POST.get("email", user.email)
+        user.telefono = request.POST.get("telefono", user.telefono)
+
+        if "foto_perfil" in request.FILES:
+            user.foto_perfil = request.FILES["foto_perfil"]
+
+        user.save()
+        messages.success(request, "Perfil y fotografía actualizados en Cloudinary.")
+        return redirect("perfil")
+
+    return render(request, "users/perfil.html")
+
+
+@login_required
+def soft_delete_user_view(request, user_id):
+    """Ejecuta Borrado Suave (Soft Delete) para conservar historial contable."""
+    if request.user.rol not in [CustomUser.Role.ADMIN, CustomUser.Role.EMPLEADO]:
+        messages.error(request, "No tienes privilegios para dar de baja cuentas.")
+        return redirect("dashboard")
+
+    target_user = get_object_or_404(CustomUser, id=user_id)
+    if target_user == request.user:
+        messages.warning(request, "No puedes aplicar baja lógica a tu propio usuario activo.")
+        return redirect("dashboard")
+
+    target_user.soft_delete(executed_by=request.user.username)
+    messages.warning(
+        request,
+        f"Usuario '{target_user.username}' desactivado mediante Borrado Suave. Su historial financiero permanece intacto para auditoría.",
+    )
+    return redirect("dashboard")
+
+
+@login_required
+def restore_user_view(request, user_id):
+    """Restaura un usuario dado de baja con Soft Delete."""
+    if request.user.rol not in [CustomUser.Role.ADMIN, CustomUser.Role.EMPLEADO]:
+        messages.error(request, "Sin permisos.")
+        return redirect("dashboard")
+
+    target_user = get_object_or_404(CustomUser, id=user_id)
+    target_user.restore()
+    messages.success(request, f"Usuario '{target_user.username}' y sus cuentas fueron reactivados.")
+    return redirect("dashboard")
