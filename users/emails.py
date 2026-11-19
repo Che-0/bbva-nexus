@@ -7,8 +7,23 @@ import requests
 
 
 def _send_async_email(subject, html_content, recipient_email):
-    # Prioridad 1: Brevo API por HTTPS (puerto 443 - Funciona en Render Free y envía a cualquier correo)
-    if settings.BREVO_API_KEY:
+    # Prioridad 1: Resend API por HTTPS (Puerto 443 - Funciona en Render Free)
+    if settings.RESEND_API_KEY:
+        try:
+            resend.api_key = settings.RESEND_API_KEY
+            resend.Emails.send({
+                "from": "Nexus Treasury <onboarding@resend.dev>",
+                "to": [recipient_email],
+                "subject": subject,
+                "html": html_content,
+            })
+            print(f"📧 [Resend API] Correo enviado con éxito a {recipient_email}")
+            return
+        except Exception as resend_err:
+            print(f"⚠️ Error en Resend API: {resend_err}")
+
+    # Prioridad 2: Brevo API (Cuando te reactiven la cuenta)
+    if settings.BREVO_API_KEY and settings.BREVO_SENDER_EMAIL:
         try:
             url = "https://api.brevo.com/v3/smtp/email"
             headers = {
@@ -17,30 +32,25 @@ def _send_async_email(subject, html_content, recipient_email):
                 "content-type": "application/json",
             }
             payload = {
-                "sender": {
-                    "name": "Nexus Treasury",
-                    "email": settings.BREVO_SENDER_EMAIL,
-                },
+                "sender": {"name": "Nexus Treasury Security", "email": settings.BREVO_SENDER_EMAIL},
                 "to": [{"email": recipient_email}],
                 "subject": subject,
                 "htmlContent": html_content,
             }
             response = requests.post(url, json=payload, headers=headers, timeout=10)
             if response.status_code in (200, 201, 202):
-                print(f"📧 [Brevo HTTPS] Correo enviado con éxito a {recipient_email}")
+                print(f"📧 [Brevo API] Correo enviado con éxito a {recipient_email}")
                 return
-            else:
-                print(f"⚠️ Brevo respondió {response.status_code}: {response.text}")
         except Exception as brevo_err:
-            print(f"⚠️ Error en Brevo API: {brevo_err}")
+            print(f"⚠️ Error conectando con Brevo API: {brevo_err}")
 
-    # Respaldo: Gmail SMTP (solo para pruebas locales)
+    # Prioridad 3: Gmail SMTP (Solo para pruebas en tu PC local)
     if settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD:
         try:
             send_mail(
                 subject=subject,
                 message="",
-                from_email=f"Nexus Treasury <{settings.EMAIL_HOST_USER}>",
+                from_email=f"Nexus Treasury Security <{settings.EMAIL_HOST_USER}>",
                 recipient_list=[recipient_email],
                 html_message=html_content,
                 fail_silently=False,
