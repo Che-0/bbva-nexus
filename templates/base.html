@@ -60,25 +60,54 @@
     </style>
 </head>
 <body>
-    {% if user.is_authenticated %}
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-bbva py-3">
+{% if user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-bbva py-2">
         <div class="container">
             <a class="navbar-brand fw-bold fs-4 tracking-tight" href="{% url 'dashboard' %}">
-                BBVA <span style="color: var(--bbva-aqua); font-weight: 300;">Nexus</span>
+                Nexus <span style="color: var(--bbva-aqua); font-weight: 300;">Treasury</span>
             </a>
-            <div class="d-flex align-items-center gap-3">
-                <span class="badge badge-role px-2 py-1">{{ user.get_rol_display }}</span>
-                <a href="{% url 'perfil' %}" class="text-white text-decoration-none d-flex align-items-center gap-2">
-                    {% if user.foto_perfil %}
-                        <img src="{{ user.foto_perfil.url }}" alt="Avatar" class="rounded-circle border border-info" style="width: 34px; height: 34px; object-fit: cover;">
-                    {% else %}
-                        <i class="bi bi-person-circle fs-4 text-info"></i>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNexus">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNexus">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active fw-bold text-info{% endif %}" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2 me-1"></i> Resumen
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'transferir' %}active fw-bold text-info{% endif %}" href="{% url 'transferir' %}">
+                            <i class="bi bi-send-check me-1"></i> Transferir SPEI
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'movimientos' %}active fw-bold text-info{% endif %}" href="{% url 'movimientos' %}">
+                            <i class="bi bi-clock-history me-1"></i> Movimientos y Reportes
+                        </a>
+                    </li>
+                    {% if user.rol == 'ADMIN' or user.rol == 'EMPLEADO' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active fw-bold text-info{% endif %}" href="{% url 'usuarios_lista' %}">
+                            <i class="bi bi-people-fill me-1"></i> Padrón y Auditoría
+                        </a>
+                    </li>
                     {% endif %}
-                    <span class="d-none d-md-inline small fw-semibold">{{ user.get_full_name|default:user.username }}</span>
-                </a>
-                <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-light ms-2">
-                    <i class="bi bi-box-arrow-right"></i> Salir
-                </a>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge badge-role px-2 py-1">{{ user.get_rol_display }}</span>
+                    <a href="{% url 'perfil' %}" class="text-white text-decoration-none d-flex align-items-center gap-2">
+                        {% if user.foto_perfil %}
+                            <img src="{{ user.foto_perfil.url }}" alt="Avatar" class="rounded-circle border border-info" style="width: 32px; height: 32px; object-fit: cover;">
+                        {% else %}
+                            <i class="bi bi-person-circle fs-4 text-info"></i>
+                        {% endif %}
+                        <span class="d-none d-xl-inline small fw-semibold">{{ user.get_full_name|default:user.username }}</span>
+                    </a>
+                    <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </nav>

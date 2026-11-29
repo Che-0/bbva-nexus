@@ -18,6 +18,8 @@ urlpatterns = [
     # Core Bancario y Reportes
     path("", banking_views.dashboard_view, name="dashboard"),
     path("transferir/", banking_views.realizar_transferencia_view, name="transferir"),
+    path("movimientos/", banking_views.movimientos_view, name="movimientos"),
+    path("usuarios/", banking_views.usuarios_lista_view, name="usuarios_lista"),
     path("usuarios/nuevo/", banking_views.crear_usuario_corporativo_view, name="crear_usuario"),
     path("reportes/estado-cuenta-pdf/", banking_views.descargar_pdf_view, name="descargar_pdf"),
     path("reportes/auditoria-excel/", banking_views.descargar_excel_auditoria_view, name="descargar_excel"),

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Padrón y Auditoría | Nexus Treasury{% endblock %}
+
+{% block content %}
+<div class="card card-bbva border-top border-4" style="border-color: var(--bbva-navy) !important;">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0 fw-bold" style="color: var(--bbva-navy);">
+                <i class="bi bi-shield-lock-fill me-2 text-primary"></i>Padrón de Cuentas Corporativas y Auditoría (Soft Delete)
+            </h5>
+            <small class="text-muted">Las cuentas dadas de baja conservan su historial intacto para trazabilidad contable.</small>
+        </div>
+        <button class="btn btn-bbva btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
+            <i class="bi bi-person-plus-fill me-1"></i> Aperturar Cuenta
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Titular</th>
+                    <th>Usuario / Rol</th>
+                    <th>Cuenta / CLABE</th>
+                    <th class="text-end">Saldo Actual</th>
+                    <th class="text-center">Estado en BD</th>
+                    <th class="text-end">Acción de Auditoría</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in todos_usuarios %}
+                <tr class="{% if u.is_deleted %}table-danger opacity-75{% endif %}">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if u.foto_perfil %}
+                                <img src="{{ u.foto_perfil.url }}" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
+                            {% else %}
+                                <i class="bi bi-person-circle fs-5 text-secondary"></i>
+                            {% endif %}
+                            <div>
+                                <strong>{{ u.get_full_name|default:u.username }}</strong><br>
+                                <span class="text-muted">{{ u.departamento }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <code>{{ u.username }}</code><br>
+                        <span class="badge bg-dark">{{ u.rol }}</span>
+                    </td>
+                    <td class="font-monospace">
+                        {% for acc in u.accounts.all %}
+                            <strong>{{ acc.numero_cuenta }}</strong><br>
+                            <small class="text-muted">{{ acc.clabe }}</small>
+                        {% endfor %}
+                    </td>
+                    <td class="text-end fw-bold">
+                        {% for acc in u.accounts.all %}
+                            ${{ acc.saldo|floatformat:2 }}
+                        {% endfor %}
+                    </td>
+                    <td class="text-center">
+                        {% if u.is_deleted %}
+                            <span class="badge bg-danger">BAJA LÓGICA (Soft Delete)</span><br>
+                            <small class="text-muted">{{ u.deleted_at|date:"d/m/Y H:i" }}</small>
+                        {% else %}
+                            <span class="badge bg-success">ACTIVO</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if u != user %}
+                            {% if u.is_deleted %}
+                                <a href="{% url 'restore_user' u.id %}" class="btn btn-sm btn-success">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Restaurar
+                                </a>
+                            {% else %}
+                                <a href="{% url 'soft_delete_user' u.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Aplicar Borrado Suave (Soft Delete)?');">
+                                    <i class="bi bi-archive-fill"></i> Dar de Baja
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted fst-italic">Sesión actual</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal para Aperturar Nueva Cuenta -->
+<div class="modal fade" id="modalNuevoUsuario" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="{% url 'crear_usuario' %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header text-white" style="background-color: var(--bbva-navy);">
+                <h5 class="modal-title fw-bold">Aperturar Cuenta Corporativa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Username</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Contraseña Inicial</label>
+                        <input type="text" name="password" class="form-control" value="Password123!" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Nombre(s)</label>
+                        <input type="text" name="first_name" class="form-control" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Apellidos</label>
+                        <input type="text" name="last_name" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Correo Electrónico</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Rol</label>
+                        <select name="rol" class="form-select">
+                            <option value="CLIENTE">Titular Corporativo (Cliente)</option>
+                            <option value="EMPLEADO">Ejecutivo / Auditor (Empleado)</option>
+                            {% if user.rol == 'ADMIN' %}
+                            <option value="ADMIN">Director de Finanzas (Admin)</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Saldo Inicial (MXN)</label>
+                        <input type="number" step="0.01" name="saldo_inicial" class="form-control" value="5000.00" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-bbva w-100">Crear Titular y Generar CLABE</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

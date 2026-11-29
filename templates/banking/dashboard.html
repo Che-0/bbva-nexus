@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Panel Financiero | BBVA Nexus{% endblock %}
+{% block title %}Resumen Ejecutivo | Nexus Treasury{% endblock %}
 
 {% block content %}
-<!-- Tarjeta Superior: Resumen de Cuenta Estilo BBVA -->
 <div class="row g-4 mb-4">
-    <div class="col-lg-5">
+    <!-- Tarjeta Principal -->
+    <div class="col-lg-6">
         <div class="card card-navy p-4 h-100 shadow">
             <div class="d-flex justify-content-between align-items-start">
                 <div>
@@ -12,7 +12,7 @@
                         {{ cuenta.get_tipo_cuenta_display }}
                     </span>
                     <h2 class="display-6 fw-bold mt-1 mb-0">${{ cuenta.saldo|floatformat:2 }} <small class="fs-6 fw-normal">MXN</small></h2>
-                    <small class="text-white-50">Saldo disponible para dispersión y pagos</small>
+                    <small class="text-white-50">Saldo disponible</small>
                 </div>
                 <i class="bi bi-bank2 fs-2" style="color: var(--bbva-aqua);"></i>
             </div>
@@ -27,72 +27,45 @@
                     <strong class="font-monospace">{{ cuenta.clabe }}</strong>
                 </div>
             </div>
-            <div class="mt-4 d-flex gap-2">
-                <a href="{% url 'descargar_pdf' %}" class="btn btn-bbva-aqua btn-sm px-3">
-                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> Estado de Cuenta (PDF)
+            <div class="mt-4 d-flex flex-wrap gap-2">
+                <a href="{% url 'transferir' %}" class="btn btn-bbva-aqua btn-sm px-3">
+                    <i class="bi bi-send-fill me-1"></i> Nueva Transferencia
                 </a>
-                {% if user.rol == 'ADMIN' or user.rol == 'EMPLEADO' %}
-                <a href="{% url 'descargar_excel' %}" class="btn btn-outline-light btn-sm px-3">
-                    <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Sábana Auditoría (Excel)
+                <a href="{% url 'descargar_pdf' %}" class="btn btn-outline-light btn-sm px-3">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> Estado de Cuenta PDF
                 </a>
-                {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- Formulario de Transferencia SPEI con Adjunto Cloudinary -->
-    <div class="col-lg-7">
-        <div class="card card-bbva p-4 h-100">
-            <h5 class="fw-bold mb-3" style="color: var(--bbva-navy);">
-                <i class="bi bi-send-check-fill me-2" style="color: var(--bbva-blue);"></i>Nueva Transferencia SPEI / Dispersión
-            </h5>
-            <form method="POST" action="{% url 'transferir' %}" enctype="multipart/form-data">
-                {% csrf_token %}
-                <div class="row g-3">
-                    <div class="col-md-7">
-                        <label class="form-label small fw-bold text-secondary">Cuenta o CLABE Beneficiario</label>
-                        <select name="destino" class="form-select" required>
-                            <option value="">Seleccione cuenta corporativa activa...</option>
-                            {% for c in cuentas_destino %}
-                                <option value="{{ c.numero_cuenta }}">
-                                    {{ c.numero_cuenta }} - {{ c.user.get_full_name|default:c.user.username }} ({{ c.user.departamento }})
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label small fw-bold text-secondary">Importe (MXN)</label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" step="0.01" min="1" name="monto" class="form-control fw-bold" placeholder="0.00" required>
-                        </div>
-                    </div>
-                    <div class="col-md-7">
-                        <label class="form-label small fw-bold text-secondary">Concepto / Referencia de Auditoría</label>
-                        <input type="text" name="concepto" class="form-control" placeholder="Ej. Pago de proveedor / Viáticos" required>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label small fw-bold text-secondary">Factura / Comprobante (PDF o Foto)</label>
-                        <input type="file" name="comprobante_archivo" class="form-control" accept=".pdf,image/*">
-                    </div>
+    <!-- KPIs Rápidos -->
+    <div class="col-lg-6">
+        <div class="row g-3 h-100">
+            <div class="col-sm-6">
+                <div class="card card-bbva p-4 h-100 d-flex flex-column justify-content-center border-start border-4 border-success">
+                    <span class="text-muted small text-uppercase fw-bold">Total Recibido (Abonos)</span>
+                    <h3 class="fw-bold text-success mt-2 mb-0">+${{ total_recibido|floatformat:2 }}</h3>
+                    <small class="text-muted mt-1">MXN acumulados</small>
                 </div>
-                <div class="mt-3 text-end">
-                    <button type="submit" class="btn btn-bbva px-4">
-                        Autorizar Envío SPEI <i class="bi bi-arrow-right-circle ms-1"></i>
-                    </button>
+            </div>
+            <div class="col-sm-6">
+                <div class="card card-bbva p-4 h-100 d-flex flex-column justify-content-center border-start border-4 border-danger">
+                    <span class="text-muted small text-uppercase fw-bold">Total Enviado (Cargos)</span>
+                    <h3 class="fw-bold text-danger mt-2 mb-0">-${{ total_enviado|floatformat:2 }}</h3>
+                    <small class="text-muted mt-1">MXN dispersados</small>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Tabla de Movimientos Recientes -->
-<div class="card card-bbva mb-4">
+<!-- Últimos 5 Movimientos -->
+<div class="card card-bbva">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
         <h6 class="mb-0 fw-bold" style="color: var(--bbva-navy);">
-            <i class="bi bi-clock-history me-2"></i>Historial de Movimientos y Comprobantes en la Nube
+            <i class="bi bi-activity me-2"></i>Actividad Reciente (Últimos 5 movimientos)
         </h6>
-        <span class="badge bg-secondary">{{ transacciones|length }} registros</span>
+        <a href="{% url 'movimientos' %}" class="btn btn-sm btn-outline-primary">Ver historial completo &rarr;</a>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0 small">
@@ -100,187 +73,27 @@
                 <tr>
                     <th>Folio SPEI</th>
                     <th>Fecha</th>
-                    <th>Origen / Destino</th>
                     <th>Concepto</th>
-                    <th>Comprobante (Cloudinary)</th>
                     <th class="text-end">Importe</th>
                 </tr>
             </thead>
             <tbody>
-                {% for tx in transacciones %}
+                {% for tx in ultimos_movimientos %}
                 <tr>
                     <td class="font-monospace fw-bold text-secondary">{{ tx.folio_spei }}</td>
                     <td>{{ tx.fecha|date:"d/m/Y H:i" }}</td>
-                    <td>
-                        {% if tx.cuenta_origen == cuenta %}
-                            <span class="badge bg-warning text-dark me-1">Cargo</span> Para: <strong>{{ tx.cuenta_destino.user.get_full_name }}</strong> ({{ tx.cuenta_destino.numero_cuenta }})
-                        {% else %}
-                            <span class="badge bg-success me-1">Abono</span> De: <strong>{{ tx.cuenta_origen.user.get_full_name|default:"Tesorería" }}</strong>
-                        {% endif %}
-                    </td>
                     <td>{{ tx.concepto }}</td>
-                    <td>
-                        {% if tx.comprobante_archivo %}
-                            <a href="{{ tx.comprobante_archivo.url }}" target="_blank" class="btn btn-sm btn-outline-primary py-0">
-                                <i class="bi bi-cloud-arrow-down"></i> Ver Archivo
-                            </a>
-                        {% else %}
-                            <span class="text-muted">Sin adjunto</span>
-                        {% endif %}
-                    </td>
                     <td class="text-end fw-bold {% if tx.cuenta_origen == cuenta %}text-danger{% else %}text-success{% endif %}">
                         {% if tx.cuenta_origen == cuenta %}-{% else %}+{% endif %}${{ tx.monto|floatformat:2 }}
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="text-center py-4 text-muted">Aún no existen movimientos registrados en esta cuenta.</td>
+                    <td colspan="4" class="text-center py-4 text-muted">Sin movimientos recientes.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
-
-<!-- Panel Exclusivo para ADMIN y EMPLEADO: Control de Usuarios y Soft Delete -->
-{% if user.rol == 'ADMIN' or user.rol == 'EMPLEADO' %}
-<div class="card card-bbva border-top border-4" style="border-color: var(--bbva-navy) !important;">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <div>
-            <h5 class="mb-0 fw-bold" style="color: var(--bbva-navy);">
-                <i class="bi bi-shield-lock-fill me-2 text-primary"></i>Padrón de Cuentas Corporativas y Auditoría (Soft Delete)
-            </h5>
-            <small class="text-muted">Las cuentas dadas de baja conservan su historial intacto para trazabilidad contable.</small>
-        </div>
-        <button class="btn btn-bbva btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
-            <i class="bi bi-person-plus-fill me-1"></i> Aperturar Cuenta
-        </button>
-    </div>
-    <div class="table-responsive">
-        <table class="table align-middle mb-0 small">
-            <thead class="table-light">
-                <tr>
-                    <th>Titular</th>
-                    <th>Usuario / Rol</th>
-                    <th>Cuenta / CLABE</th>
-                    <th class="text-end">Saldo Actual</th>
-                    <th class="text-center">Estado en BD</th>
-                    <th class="text-end">Acción de Auditoría</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for u in todos_usuarios %}
-                <tr class="{% if u.is_deleted %}table-danger opacity-75{% endif %}">
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            {% if u.foto_perfil %}
-                                <img src="{{ u.foto_perfil.url }}" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
-                            {% else %}
-                                <i class="bi bi-person-circle fs-5 text-secondary"></i>
-                            {% endif %}
-                            <div>
-                                <strong>{{ u.get_full_name|default:u.username }}</strong><br>
-                                <span class="text-muted">{{ u.departamento }}</span>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <code>{{ u.username }}</code><br>
-                        <span class="badge bg-dark">{{ u.rol }}</span>
-                    </td>
-                    <td class="font-monospace">
-                        {% for acc in u.accounts.all %}
-                            <strong>{{ acc.numero_cuenta }}</strong><br>
-                            <small class="text-muted">{{ acc.clabe }}</small>
-                        {% endfor %}
-                    </td>
-                    <td class="text-end fw-bold">
-                        {% for acc in u.accounts.all %}
-                            ${{ acc.saldo|floatformat:2 }}
-                        {% endfor %}
-                    </td>
-                    <td class="text-center">
-                        {% if u.is_deleted %}
-                            <span class="badge bg-danger">BAJA LÓGICA (Soft Delete)</span><br>
-                            <small class="text-muted">{{ u.deleted_at|date:"d/m/Y H:i" }}</small>
-                        {% else %}
-                            <span class="badge bg-success">ACTIVO</span>
-                        {% endif %}
-                    </td>
-                    <td class="text-end">
-                        {% if u != user %}
-                            {% if u.is_deleted %}
-                                <a href="{% url 'restore_user' u.id %}" class="btn btn-sm btn-success">
-                                    <i class="bi bi-arrow-counterclockwise"></i> Restaurar
-                                </a>
-                            {% else %}
-                                <a href="{% url 'soft_delete_user' u.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Aplicar Borrado Suave (Soft Delete)? El usuario no podrá iniciar sesión, pero sus transacciones seguirán en la auditoría.');">
-                                    <i class="bi bi-archive-fill"></i> Dar de Baja
-                                </a>
-                            {% endif %}
-                        {% else %}
-                            <span class="text-muted fst-italic">Sesión actual</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Modal para Aperturar Nueva Cuenta -->
-<div class="modal fade" id="modalNuevoUsuario" tabindex="-1">
-    <div class="modal-dialog">
-        <form method="POST" action="{% url 'crear_usuario' %}" class="modal-content">
-            {% csrf_token %}
-            <div class="modal-header text-white" style="background-color: var(--bbva-navy);">
-                <h5 class="modal-title fw-bold">Aperturar Cuenta Corporativa BBVA</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="row g-3">
-                    <div class="col-6">
-                        <label class="form-label small fw-bold">Username</label>
-                        <input type="text" name="username" class="form-control" required>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label small fw-bold">Contraseña Inicial</label>
-                        <input type="text" name="password" class="form-control" value="Password123!" required>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label small fw-bold">Nombre(s)</label>
-                        <input type="text" name="first_name" class="form-control" required>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label small fw-bold">Apellidos</label>
-                        <input type="text" name="last_name" class="form-control" required>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label small fw-bold">Correo Electrónico (Recibirá OTP y Alertas)</label>
-                        <input type="email" name="email" class="form-control" required>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label small fw-bold">Rol</label>
-                        <select name="rol" class="form-select">
-                            <option value="CLIENTE">Titular Corporativo (Cliente)</option>
-                            <option value="EMPLEADO">Ejecutivo / Auditor (Empleado)</option>
-                            {% if user.rol == 'ADMIN' %}
-                            <option value="ADMIN">Director de Finanzas (Admin)</option>
-                            {% endif %}
-                        </select>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label small fw-bold">Saldo Inicial (MXN)</label>
-                        <input type="number" step="0.01" name="saldo_inicial" class="form-control" value="5000.00" required>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="submit" class="btn btn-bbva w-100">Crear Titular y Generar CLABE</button>
-            </div>
-        </form>
-    </div>
-</div>
-{% endif %}
 {% endblock %}

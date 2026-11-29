@@ -61,10 +61,10 @@ def _send_async_email(subject, html_content, recipient_email):
 
 
 def enviar_otp_login(user, otp_code):
-    subject = f"🔐 Código de Seguridad Nexus Treasury: {otp_code}"
+    subject = f"🔐 Código de Seguridad Proyecto: {otp_code}"
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto; border: 1px solid #dcdcdc; border-top: 6px solid #072146; background: #ffffff; padding: 28px;">
-        <h2 style="color: #072146; margin-top: 0;">BBVA <span style="color: #2DCCCD; font-weight: 300;">Nexus Enterprise</span></h2>
+        <h2 style="color: #072146; margin-top: 0;">BBVA OWO <span style="color: #2DCCCD; font-weight: 300;">owo proyecto</span></h2>
         <p style="color: #333; font-size: 15px;">Hola <strong>{user.first_name} {user.last_name}</strong> ({user.get_rol_display()}),</p>
         <p style="color: #555; font-size: 14px;">Se ha detectado un inicio de sesión en tu cuenta corporativa. Ingresa el siguiente Token de Seguridad (OTP) para continuar:</p>
         <div style="background: #F4F4F4; border-left: 4px solid #004481; padding: 16px; text-align: center; margin: 24px 0;">

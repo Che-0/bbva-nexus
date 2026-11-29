@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Movimientos y Reportes | Nexus Treasury{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h4 class="fw-bold mb-0" style="color: var(--bbva-navy);">Historial de Movimientos SPEI</h4>
+        <small class="text-muted">Cuenta {{ cuenta.numero_cuenta }} | CLABE {{ cuenta.clabe }}</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'descargar_pdf' %}" class="btn btn-bbva btn-sm">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Estado de Cuenta (PDF)
+        </a>
+        {% if user.rol == 'ADMIN' or user.rol == 'EMPLEADO' %}
+        <a href="{% url 'descargar_excel' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Sábana Auditoría (Excel)
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filtros Rápidos -->
+<div class="mb-3 btn-group btn-group-sm" role="group">
+    <a href="?filtro=TODOS" class="btn {% if filtro_actual == 'TODOS' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Todos</a>
+    <a href="?filtro=ENVIADOS" class="btn {% if filtro_actual == 'ENVIADOS' %}btn-danger{% else %}btn-outline-secondary{% endif %}">Cargos (Enviados)</a>
+    <a href="?filtro=RECIBIDOS" class="btn {% if filtro_actual == 'RECIBIDOS' %}btn-success{% else %}btn-outline-secondary{% endif %}">Abonos (Recibidos)</a>
+</div>
+
+<div class="card card-bbva">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Folio SPEI</th>
+                    <th>Fecha</th>
+                    <th>Origen / Destino</th>
+                    <th>Concepto</th>
+                    <th>Comprobante (Cloudinary)</th>
+                    <th class="text-end">Importe</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transacciones %}
+                <tr>
+                    <td class="font-monospace fw-bold text-secondary">{{ tx.folio_spei }}</td>
+                    <td>{{ tx.fecha|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if tx.cuenta_origen == cuenta %}
+                            <span class="badge bg-warning text-dark me-1">Cargo</span> Para: <strong>{{ tx.cuenta_destino.user.get_full_name }}</strong> ({{ tx.cuenta_destino.numero_cuenta }})
+                        {% else %}
+                            <span class="badge bg-success me-1">Abono</span> De: <strong>{{ tx.cuenta_origen.user.get_full_name|default:"Tesorería" }}</strong>
+                        {% endif %}
+                    </td>
+                    <td>{{ tx.concepto }}</td>
+                    <td>
+                        {% if tx.comprobante_archivo %}
+                            <a href="{{ tx.comprobante_archivo.url }}" target="_blank" class="btn btn-sm btn-outline-primary py-0">
+                                <i class="bi bi-cloud-arrow-down"></i> Ver Archivo
+                            </a>
+                        {% else %}
+                            <span class="text-muted">Sin adjunto</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-bold {% if tx.cuenta_origen == cuenta %}text-danger{% else %}text-success{% endif %}">
+                        {% if tx.cuenta_origen == cuenta %}-{% else %}+{% endif %}${{ tx.monto|floatformat:2 }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No hay movimientos para este filtro.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
