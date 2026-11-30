@@ -9,6 +9,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     # Autenticación y 2FA OTP
     path("login/", user_views.login_view, name="login"),
+    # Registro de cliente
+    path("registro/", user_views.registro_cliente_view, name="registro"),
     path("verify-otp/", user_views.verify_otp_view, name="verify_otp"),
     path("logout/", user_views.logout_view, name="logout"),
     path("perfil/", user_views.perfil_view, name="perfil"),

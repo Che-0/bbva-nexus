@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Enrolamiento de Cliente | Nexus Treasury{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-6 col-lg-5">
+        <div class="card card-bbva shadow-lg border-0">
+            <div class="card-header text-white text-center py-4" style="background-color: var(--bbva-navy);">
+                <h4 class="fw-bold mb-1">Enrolamiento Digital</h4>
+                <small style="color: var(--bbva-aqua);">Apertura tu cuenta en Nexus Treasury</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'registro' %}">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-secondary">Nombre(s)</label>
+                            <input type="text" name="first_name" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-secondary">Apellidos</label>
+                            <input type="text" name="last_name" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-secondary">Usuario</label>
+                            <input type="text" name="username" class="form-control" placeholder="ej. jperez" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-secondary">Correo Electrónico (para recibir OTP)</label>
+                            <input type="email" name="email" class="form-control" placeholder="tu@correo.com" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-secondary">Contraseña</label>
+                            <input type="password" name="password" class="form-control" minlength="8" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-secondary">Confirmar</label>
+                            <input type="password" name="password_confirm" class="form-control" minlength="8" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-bbva w-100 mt-4 py-2 fw-bold">
+                        Crear Cuenta y Generar CLABE
+                    </button>
+                </form>
+                <hr class="my-3">
+                <div class="text-center small">
+                    ¿Ya tienes cuenta? <a href="{% url 'login' %}" class="fw-bold text-decoration-none">Iniciar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

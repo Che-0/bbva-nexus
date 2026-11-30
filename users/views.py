@@ -9,6 +9,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from .emails import enviar_otp_login
 from .models import CustomUser
+from decimal import Decimal
+from banking.models import Account
 
 
 def login_view(request):
@@ -132,3 +134,61 @@ def restore_user_view(request, user_id):
     target_user.restore()
     messages.success(request, f"Usuario '{target_user.username}' y sus cuentas fueron reactivados.")
     return redirect("dashboard")
+
+
+
+
+
+def registro_cliente_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        password = request.POST.get("password", "")
+        password_confirm = request.POST.get("password_confirm", "")
+
+        if password != password_confirm:
+            messages.error(request, "Las contraseñas no coinciden.")
+            return redirect("registro")
+
+        if len(password) < 8:
+            messages.error(request, "La contraseña debe tener al menos 8 caracteres.")
+            return redirect("registro")
+
+        if CustomUser.objects.filter(username=username).exists():
+            messages.error(request, "Ese nombre de usuario ya está en uso.")
+            return redirect("registro")
+
+        if CustomUser.objects.filter(email=email).exists():
+            messages.error(request, "Ya existe una cuenta registrada con ese correo.")
+            return redirect("registro")
+
+        # Rol forzado a CLIENTE en backend (previene escalación de privilegios)
+        nuevo_usuario = CustomUser.objects.create_user(
+            username=username,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name,
+            rol=CustomUser.Role.CLIENTE,
+            departamento="Cliente Externo",
+        )
+
+        # Apertura automática de cuenta con saldo inicial de demostración
+        nueva_cuenta = Account.objects.create(
+            user=nuevo_usuario,
+            tipo_cuenta=Account.AccountType.VIATICOS,
+            saldo=Decimal("1000.00"),
+        )
+
+        messages.success(
+            request,
+            f"Enrolamiento exitoso. Cuenta {nueva_cuenta.numero_cuenta} creada con $1,000.00 MXN de bienvenida. Inicia sesión para recibir tu código OTP.",
+        )
+        return redirect("login")
+
+    return render(request, "users/registro.html")
