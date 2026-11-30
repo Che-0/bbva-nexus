@@ -27,7 +27,7 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code es 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('Status code es 200 OK', function () { pm.response.to.have.status(200); });",
               "pm.test('Respuesta contiene lista de resultados', function () {",
               "    var jsonData = pm.response.json();",
               "    pm.expect(jsonData.status).to.eql('success');",
@@ -57,7 +57,7 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Usuario creado con 201 Created', function () { pm.response.toHaveStatus(201); });",
+              "pm.test('Usuario creado con 201 Created', function () { pm.response.to.have.status(201); });",
               "var jsonData = pm.response.json();",
               "if (jsonData.user && jsonData.user.id) {",
               "    pm.collectionVariables.set('created_user_id', jsonData.user.id);",
@@ -91,7 +91,7 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('PUT responde 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('PUT responde 200 OK', function () { pm.response.to.have.status(200); });",
               "pm.test('Verifica actualización PUT', function () {",
               "    pm.expect(pm.response.json().status).to.eql('updated_put');",
               "});"
@@ -124,7 +124,7 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('PATCH responde 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('PATCH responde 200 OK', function () { pm.response.to.have.status(200); });",
               "pm.test('Departamento modificado', function () {",
               "    pm.expect(pm.response.json().user.departamento).to.eql('Auditoría Forense TI');",
               "});"
@@ -157,7 +157,7 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Soft Delete responde 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('Soft Delete responde 200 OK', function () { pm.response.to.have.status(200); });",
               "pm.test('Confirmación de baja lógica', function () {",
               "    pm.expect(pm.response.json().status).to.eql('soft_deleted');",
               "});"
@@ -185,7 +185,7 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Restauración exitosa 200 OK', function () { pm.response.toHaveStatus(200); });",
+              "pm.test('Restauración exitosa 200 OK', function () { pm.response.to.have.status(200); });",
               "pm.test('Cuenta activa nuevamente', function () {",
               "    pm.expect(pm.response.json().user.is_deleted).to.eql(false);",
               "});"
@@ -218,7 +218,7 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Historial SPEI responde 200 OK', function () { pm.response.toHaveStatus(200); });"
+              "pm.test('Historial SPEI responde 200 OK', function () { pm.response.to.have.status(200); });"
             ],
             "type": "text/javascript"
           }

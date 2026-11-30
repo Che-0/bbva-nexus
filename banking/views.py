@@ -8,6 +8,7 @@ from users.emails import enviar_alerta_transferencia
 from users.models import CustomUser
 from .models import Account, Transaction
 from .reports import generar_auditoria_excel, generar_estado_cuenta_pdf
+from .services import ClienteService
 
 
 def _get_or_create_primary_account(user):
@@ -161,12 +162,14 @@ def movimientos_view(request):
 
 @login_required
 def usuarios_lista_view(request):
-    """Vista 4: Padrón de Cuentas Corporativas y Auditoría Soft Delete (Solo Admin/Empleado)."""
+    """Capa de Presentación: Solo recibe la petición, llama al servicio y renderiza."""
     if request.user.rol not in [CustomUser.Role.ADMIN, CustomUser.Role.EMPLEADO]:
         messages.error(request, "Acceso restringido a personal de Finanzas y Auditoría.")
         return redirect("dashboard")
+    
+    #llama al servicio para obtener la lista de clientes
 
-    todos_usuarios = CustomUser.objects.prefetch_related("accounts").order_by("is_deleted", "-date_joined")
+    todos_usuarios = ClienteService.listar_padron_clientes()
     return render(request, "banking/usuarios.html", {"todos_usuarios": todos_usuarios})
 
 
