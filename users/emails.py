@@ -7,12 +7,13 @@ import requests
 
 
 def _send_async_email(subject, html_content, recipient_email):
+            
     # Prioridad 1: Resend API por HTTPS (Puerto 443 - Funciona en Render Free)
     if settings.RESEND_API_KEY:
         try:
             resend.api_key = settings.RESEND_API_KEY
             resend.Emails.send({
-                "from": "Nexus Treasury <onboarding@resend.dev>",
+                "from": "Nexus Treasury <seguridad@che-0.dev>",
                 "to": [recipient_email],
                 "subject": subject,
                 "html": html_content,
