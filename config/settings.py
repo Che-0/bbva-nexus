@@ -101,6 +101,11 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 CLOUDINARY_URL = os.getenv("CLOUDINARY_URL", "").strip()
 
+if CLOUDINARY_URL:
+    CLOUDINARY_STORAGE = {
+        "PREFIX": "",
+    }
+
 STORAGES = {
     "default": {
         "BACKEND": (
