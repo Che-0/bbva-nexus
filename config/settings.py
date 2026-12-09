@@ -88,11 +88,32 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 # Almacenamiento de Archivos (Fotos de perfil y PDFs en Cloudinary)
+# --- Archivos Multimedia (Fallback automático: Cloudinary -> Local) ---
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-if os.getenv("CLOUDINARY_URL"):
-    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.RawMediaCloudinaryStorage"
+CLOUDINARY_URL = os.getenv("CLOUDINARY_URL", "").strip()
+
+if CLOUDINARY_URL:
+    # Producción con Cloudinary activo
+    STORAGES = {
+        "default": {
+            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+else:
+    # Modo Demo / Local sin Cloudinary (guarda en la carpeta media/ sin fallar)
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
 
 # Configuración de Correo (Soporta SMTP Gmail y Resend)
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
