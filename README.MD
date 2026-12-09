@@ -18,7 +18,7 @@
 ## 🎥 Demostración Rápida
 
 <!-- ARRASTRA TU ARCHIVO .MP4 AQUÍ DESDE EL EDITOR WEB DE GITHUB -->
-https://github.com/Che-0/bbva-nexus/issues/1#issue-6891307726
+https://github.com/user-attachments/assets/0ecf5979-c615-48e8-8c96-2b4b8ac47b77
 
 > 🌐 **Pruébalo en vivo:** [https://nexus.che-0.dev](https://nexus.che-0.dev) *(Puedes crear tu propia cuenta desde **"Enrólate aquí"** para recibir tu código OTP real y una CLABE con saldo de prueba).*
 
