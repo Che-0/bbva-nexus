@@ -1,16 +1,14 @@
-from django.shortcuts import render
-
-# Create your views here.
 import random
+from decimal import Decimal
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from banking.models import Account
 from .emails import enviar_otp_login
 from .models import CustomUser
-from decimal import Decimal
-from banking.models import Account
 
 
 def login_view(request):
@@ -38,19 +36,23 @@ def login_view(request):
             user.otp_created_at = timezone.now()
             user.save(update_fields=["otp_code", "otp_created_at"])
 
-            USUARIOS_DEMO = {"director_bbva", "ejecutivo_auditor", "cliente_corp"}
-
-            if user.username in USUARIOS_DEMO or not settings.RESEND_API_KEY:
-            messages.info(request, f"🧪 Modo Demo: Tu código de verificación OTP es {otp_code}")
-
             # Guardar ID en sesión temporal antes de completar el 2FA
             request.session["pre_2fa_user_id"] = user.id
-            enviar_otp_login(user, otp)
 
-            messages.info(
-                request,
-                f"Se ha enviado un código de verificación de 6 dígitos a tu correo ({user.email}).",
-            )
+            USUARIOS_DEMO = {"director_bbva", "ejecutivo_auditor", "cliente_corp"}
+
+            if user.username in USUARIOS_DEMO or not getattr(settings, "RESEND_API_KEY", ""):
+                messages.info(
+                    request,
+                    f"🧪 Modo Demo: Tu código de verificación OTP es {otp}",
+                )
+            else:
+                enviar_otp_login(user, otp)
+                messages.info(
+                    request,
+                    f"Se ha enviado un código de verificación de 6 dígitos a tu correo ({user.email}).",
+                )
+
             return redirect("verify_otp")
         else:
             messages.error(request, "Credenciales corporativas inválidas.")
@@ -75,7 +77,7 @@ def verify_otp_view(request):
             del request.session["pre_2fa_user_id"]
 
             login(request, user)
-            messages.success(request, f"Bienvenido a BBVA Nexus, {user.first_name}.")
+            messages.success(request, f"Bienvenido a Nexus Treasury, {user.first_name}.")
             return redirect("dashboard")
         else:
             messages.error(request, "Código Token inválido. Verifica tu bandeja de correo.")
@@ -102,7 +104,7 @@ def perfil_view(request):
             user.foto_perfil = request.FILES["foto_perfil"]
 
         user.save()
-        messages.success(request, "Perfil y fotografía actualizados en Cloudinary.")
+        messages.success(request, "Perfil y fotografía actualizados correctamente.")
         return redirect("perfil")
 
     return render(request, "users/perfil.html")
@@ -118,14 +120,14 @@ def soft_delete_user_view(request, user_id):
     target_user = get_object_or_404(CustomUser, id=user_id)
     if target_user == request.user:
         messages.warning(request, "No puedes aplicar baja lógica a tu propio usuario activo.")
-        return redirect("dashboard")
+        return redirect("usuarios_lista")
 
     target_user.soft_delete(executed_by=request.user.username)
     messages.warning(
         request,
         f"Usuario '{target_user.username}' desactivado mediante Borrado Suave. Su historial financiero permanece intacto para auditoría.",
     )
-    return redirect("dashboard")
+    return redirect("usuarios_lista")
 
 
 @login_required
@@ -138,10 +140,7 @@ def restore_user_view(request, user_id):
     target_user = get_object_or_404(CustomUser, id=user_id)
     target_user.restore()
     messages.success(request, f"Usuario '{target_user.username}' y sus cuentas fueron reactivados.")
-    return redirect("dashboard")
-
-
-
+    return redirect("usuarios_lista")
 
 
 def registro_cliente_view(request):
