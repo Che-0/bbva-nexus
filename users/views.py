@@ -38,6 +38,11 @@ def login_view(request):
             user.otp_created_at = timezone.now()
             user.save(update_fields=["otp_code", "otp_created_at"])
 
+            USUARIOS_DEMO = {"director_bbva", "ejecutivo_auditor", "cliente_corp"}
+
+            if user.username in USUARIOS_DEMO or not settings.RESEND_API_KEY:
+            messages.info(request, f"🧪 Modo Demo: Tu código de verificación OTP es {otp_code}")
+
             # Guardar ID en sesión temporal antes de completar el 2FA
             request.session["pre_2fa_user_id"] = user.id
             enviar_otp_login(user, otp)
