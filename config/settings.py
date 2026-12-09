@@ -10,8 +10,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-bbva-nexus-key")
 DEBUG = os.getenv("DEBUG", "False").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,.onrender.com").split(",")
-CSRF_TRUSTED_ORIGINS = ["https://*.onrender.com", "https://nexus.che-0.dev"]
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        "ALLOWED_HOSTS", "localhost,127.0.0.1,.onrender.com,nexus.che-0.dev"
+    ).split(",")
+    if host.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.onrender.com",
+    "https://nexus.che-0.dev",
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -20,7 +30,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Librerías externas
+    # Librerías externas (siempre debajo de staticfiles)
     "cloudinary_storage",
     "cloudinary",
     # Apps de BBVA Nexus
@@ -81,53 +91,42 @@ TIME_ZONE = "America/Mexico_City"
 USE_I18N = True
 USE_TZ = True
 
-# Archivos Estáticos (WhiteNoise para Render)
+# Archivos Estáticos (WhiteNoise) y Multimedia (Fallback automático: Cloudinary -> Local)
 STATIC_URL = "/static/"
-STATICFILES_DIRS = [BASE_DIR / "static"]
+STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").exists() else []
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
-# Almacenamiento de Archivos (Fotos de perfil y PDFs en Cloudinary)
-# --- Archivos Multimedia (Fallback automático: Cloudinary -> Local) ---
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 CLOUDINARY_URL = os.getenv("CLOUDINARY_URL", "").strip()
 
-if CLOUDINARY_URL:
-    # Producción con Cloudinary activo
-    STORAGES = {
-        "default": {
-            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-        },
-    }
-else:
-    # Modo Demo / Local sin Cloudinary (guarda en la carpeta media/ sin fallar)
-    STORAGES = {
-        "default": {
-            "BACKEND": "django.core.files.storage.FileSystemStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-        },
-    }
+STORAGES = {
+    "default": {
+        "BACKEND": (
+            "cloudinary_storage.storage.MediaCloudinaryStorage"
+            if CLOUDINARY_URL
+            else "django.core.files.storage.FileSystemStorage"
+        ),
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
-# Configuración de Correo (Soporta SMTP Gmail y Resend)
+# Configuración de Correo (Resend / Brevo / SMTP Gmail)
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
-BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
-BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL", os.getenv("EMAIL_HOST_USER", ""))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip()
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL", EMAIL_HOST_USER).strip()
 
 # Token para pruebas en Postman y K6
-API_BEARER_TOKEN = os.getenv("API_BEARER_TOKEN", "bbva-nexus-secret-token-2026")
+API_BEARER_TOKEN = os.getenv("API_BEARER_TOKEN", "bbva-nexus-secret-token-2026").strip()
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
